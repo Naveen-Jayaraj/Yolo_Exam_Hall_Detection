@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Exam Proctoring Dashboard</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+
+    :root {
+      --navy: #1B263B;
+      --navy-ink: #0f172a;
+      --paper: #FBFBFB;
+      --paper-soft: #F4F6FA;
+      --ink: #101826;
+      --muted: #5f6b7a;
+      --success: #2D6A4F;
+      --warning: #EEBA2B;
+      --danger: #c2410c;
+      --line: rgba(15, 23, 42, 0.12);
+      --shadow-soft: 0 12px 28px rgba(27, 38, 59, 0.08);
+      --shadow-lite: 0 6px 16px rgba(27, 38, 59, 0.06);
+      --radius: 4px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(180deg, rgba(27, 38, 59, 0.03), rgba(27, 38, 59, 0) 35%),
+        radial-gradient(rgba(27, 38, 59, 0.04) 0.6px, transparent 0.6px);
+      background-size: auto, 22px 22px;
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      position: relative;
+    }
+
+    .sidebar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 40%);
+      pointer-events: none;
+      opacity: 0.35;
+    }
+
+    .brand {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 12px;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: grid;
+      place-items: center;
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .brand-subtitle {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.7);
+      letter-spacing: 0.4px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: rgba(255, 255, 255, 0.75);
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      font-weight: 600;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .nav a.active,
+    .nav a:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .nav svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.5;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      padding-top: 18px;
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 12px;
+    }
+
+    .proctor-id {
+      display: grid;
+      gap: 4px;
+      font-size: 0.85rem;
+    }
+
+    .proctor-id span {
+      color: rgba(255, 255, 255, 0.7);
+      letter-spacing: 0.3px;
+    }
+
+    .logout-link {
+      color: rgba(255, 255, 255, 0.85);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .main {
+      padding: 28px 34px 40px;
+      display: grid;
+      gap: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Playfair Display', serif;
+      margin: 0;
+      color: var(--navy-ink);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 6px;
+      font-size: 0.94rem;
+    }
+
+    .timer {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      text-align: right;
+      min-width: 170px;
+      box-shadow: var(--shadow-lite);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-label {
+      color: var(--muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .timer-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--navy-ink);
+    }
+
+    .timer-meta {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-soft);
+      opacity: 0;
+      transform: translateY(8px);
+      animation: rise 0.6s ease forwards;
+      animation-delay: var(--delay, 0s);
+    }
+
+    .flash-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .flash {
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: 1px solid rgba(27, 38, 59, 0.12);
+      background: #ffffff;
+    }
+
+    .flash.success {
+      border-color: rgba(45, 106, 79, 0.4);
+      background: rgba(45, 106, 79, 0.12);
+      color: var(--success);
+    }
+
+    .flash.error {
+      border-color: rgba(194, 65, 12, 0.4);
+      background: rgba(194, 65, 12, 0.12);
+      color: var(--danger);
+    }
+
+    .flash.warning {
+      border-color: rgba(238, 186, 43, 0.5);
+      background: rgba(238, 186, 43, 0.18);
+      color: #7c5200;
+    }
+
+    .exam-card {
+      display: grid;
+      gap: 16px;
+    }
+
+    .exam-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: var(--radius);
+      background: rgba(45, 106, 79, 0.12);
+      color: var(--success);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    .badge.warning {
+      background: rgba(238, 186, 43, 0.18);
+      color: #7c5200;
+    }
+
+    .exam-body {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .video-frame {
+      background: var(--paper-soft);
+      border: 1px solid rgba(27, 38, 59, 0.16);
+      border-radius: var(--radius);
+      height: 170px;
+      display: grid;
+      align-content: space-between;
+      padding: 12px;
+      position: relative;
+    }
+
+    .video-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.15);
+    }
+
+    .video-center {
+      font-size: 0.9rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .video-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .exam-details {
+      display: grid;
+      gap: 12px;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.92rem;
+    }
+
+    .detail-row span:first-child {
+      color: var(--muted);
+    }
+
+    .status-grid {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      padding: 6px 10px;
+      border-radius: var(--radius);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    .status-chip.success {
+      background: rgba(45, 106, 79, 0.12);
+      color: var(--success);
+    }
+
+    .status-chip.warning {
+      background: rgba(238, 186, 43, 0.18);
+      color: #7c5200;
+    }
+
+    .status-chip.neutral {
+      background: rgba(27, 38, 59, 0.08);
+      color: var(--muted);
+    }
+
+    .exam-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-left: 2px solid rgba(27, 38, 59, 0.2);
+      padding-left: 10px;
+    }
+
+    .stats-grid {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      margin-top: 12px;
+    }
+
+    .stat {
+      border: 1px solid rgba(27, 38, 59, 0.1);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: #ffffff;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.25rem;
+      color: var(--navy-ink);
+    }
+
+    .incident-list {
+      display: grid;
+      gap: 10px;
+      margin: 12px 0 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .incident {
+      display: grid;
+      gap: 4px;
+      padding: 10px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(27, 38, 59, 0.12);
+      background: #ffffff;
+    }
+
+    .incident small {
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .incident span {
+      font-size: 0.9rem;
+      color: var(--navy-ink);
+    }
+
+    .upload-card form {
+      display: grid;
+      gap: 12px;
+    }
+
+    input[type="file"],
+    input[type="text"],
+    input[type="datetime-local"],
+    select {
+      width: 100%;
+      padding: 10px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(27, 38, 59, 0.25);
+      background: #ffffff;
+      font-size: 0.9rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid rgba(27, 38, 59, 0.12);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      padding: 4px 8px;
+      border-radius: var(--radius);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .status-pill.scheduled {
+      background: rgba(27, 38, 59, 0.08);
+      color: var(--muted);
+    }
+
+    .status-pill.active {
+      background: rgba(45, 106, 79, 0.12);
+      color: var(--success);
+    }
+
+    .status-pill.completed {
+      background: rgba(27, 38, 59, 0.08);
+      color: var(--navy-ink);
+    }
+
+    .status-pill.cancelled {
+      background: rgba(194, 65, 12, 0.12);
+      color: var(--danger);
+    }
+
+    .inline-link {
+      color: var(--navy);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .inline-link:hover {
+      text-decoration: underline;
+    }
+
+    button {
+      border: none;
+      border-radius: var(--radius);
+      background: var(--navy);
+      color: #ffffff;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 16px rgba(27, 38, 59, 0.16);
+    }
+
+    .info-card {
+      display: grid;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    @keyframes rise {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card {
+        animation: none;
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @media (max-width: 1080px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .nav {
+        grid-auto-flow: column;
+        grid-template-columns: repeat(4, max-content);
+        gap: 6px;
+      }
+
+      .main {
+        padding: 20px;
+      }
+
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .exam-body {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">AU</div>
+        <div>
+          <div class="brand-title">Aurelius University</div>
+          <div class="brand-subtitle">Academic Integrity Office</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a class="{% if active_page == 'dashboard' %}active{% endif %}" href="/">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="8" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect><rect x="13" y="13" width="8" height="8" rx="1"></rect></svg>
+          Dashboard
+        </a>
+        <a class="{% if active_page == 'exams' %}active{% endif %}" href="/exams">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h10"></path></svg>
+          Manage Exams
+        </a>
+        <a class="{% if active_page == 'history' %}active{% endif %}" href="/history">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h10"></path></svg>
+          History
+        </a>
+        <a class="{% if active_page == 'settings' %}active{% endif %}" href="/settings">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.54V22a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.54 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 5 15.4 1.7 1.7 0 0 0 3.46 14H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.64 8.6a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.6 4.64 1.7 1.7 0 0 0 10.14 3H10a2 2 0 1 1 4 0h.1a1.7 1.7 0 0 0 1.54 1 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.36 8.6 1.7 1.7 0 0 0 21 10.14V10a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.54 1z"></path></svg>
+          Settings
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="proctor-id">
+          <span>Signed in as</span>
+          <strong>{{ current_user.faculty_id if current_user else 'Guest' }}</strong>
+        </div>
+        <a class="logout-link" href="/logout">Logout</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>Exam Proctoring Dashboard</h1>
+          <div class="subtitle">Modern academic integrity command center.</div>
+        </div>
+        <div class="timer" style="--delay: 0.05s;">
+          <div class="timer-label">{{ timer_label }}</div>
+          <div class="timer-value">{{ timer_value }}</div>
+          <div class="timer-meta">{{ timer_meta }}</div>
+        </div>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-list">
+            {% for category, message in messages %}
+              <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <section class="content-grid">
+        <div class="card exam-card" style="--delay: 0.1s;">
+          <div class="exam-header">
+            <div>
+              <h2>Live Proctoring</h2>
+              {% if active_exam %}
+                <div class="subtitle">Exam: {{ active_exam.title }}</div>
+              {% else %}
+                <div class="subtitle">No exam is currently active.</div>
+              {% endif %}
+            </div>
+            {% if active_exam %}
+              <div class="badge">{{ active_exam.status }}</div>
+            {% else %}
+              <div class="badge warning">Idle</div>
+            {% endif %}
+          </div>
+          <div class="exam-body">
+            <div class="video-frame">
+              <div class="video-top">
+                <span class="live-dot"></span>
+                Live Feed
+              </div>
+              <div class="video-center">Automated monitoring for active sessions</div>
+              <div class="video-meta">HD · 30 fps</div>
+            </div>
+            <div class="exam-details">
+              {% if active_exam %}
+                <div class="detail-row">
+                  <span>Course</span>
+                  <span>{{ active_exam.course_code or '—' }}</span>
+                </div>
+                <div class="detail-row">
+                  <span>Cohort</span>
+                  <span>{{ active_exam.cohort or '—' }}</span>
+                </div>
+                <div class="detail-row">
+                  <span>Room</span>
+                  <span>{{ active_exam.room or '—' }}</span>
+                </div>
+                <div class="detail-row">
+                  <span>Start</span>
+                  <span>{{ active_exam.start_label }}</span>
+                </div>
+                <div class="detail-row">
+                  <span>End</span>
+                  <span>{{ active_exam.end_label }}</span>
+                </div>
+                <div class="status-grid">
+                  <div class="status-chip success">Integrity Scan Active</div>
+                  <div class="status-chip warning">Real-time Alerts Enabled</div>
+                </div>
+                <div class="exam-note">Monitoring runs continuously during the scheduled window.</div>
+              {% else %}
+                <div class="detail-row">
+                  <span>Status</span>
+                  <span>Awaiting schedule</span>
+                </div>
+                <div class="detail-row">
+                  <span>Next exam</span>
+                  <span>{% if next_exam %}{{ next_exam.title }} · {{ next_exam.start_label }}{% else %}Not scheduled{% endif %}</span>
+                </div>
+                <div class="exam-note">Create an exam to enable active monitoring.</div>
+                <a class="inline-link" href="/exams">Go to exam setup</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card" style="--delay: 0.18s;">
+            <h2>Exam Overview</h2>
+            <p class="subtitle">Live status across all scheduled sessions.</p>
+            <div class="stats-grid">
+              <div class="stat">
+                <strong>{{ counts.total }}</strong>
+                Total Exams
+              </div>
+              <div class="stat">
+                <strong>{{ counts.active }}</strong>
+                Active Now
+              </div>
+              <div class="stat">
+                <strong>{{ counts.scheduled }}</strong>
+                Scheduled
+              </div>
+              <div class="stat">
+                <strong>{{ counts.completed }}</strong>
+                Completed
+              </div>
+            </div>
+            {% if next_exam %}
+              <p class="exam-note">Next exam: {{ next_exam.title }} · {{ next_exam.start_label }}</p>
+            {% endif %}
+          </div>
+          <div class="card" style="--delay: 0.26s;">
+            <h2>Recent Events</h2>
+            <p class="subtitle">Latest integrity signals across all exams.</p>
+            {% if recent_events %}
+              <ul class="incident-list">
+                {% for event in recent_events %}
+                <li class="incident">
+                  <small>{{ format_dt(event.event_time) }}</small>
+                  <span>{{ event.exam_title }} — {{ event.details }}</span>
+                </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="subtitle">No events logged yet.</p>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+
+      <section class="content-grid">
+        <div class="card upload-card" style="--delay: 0.32s;">
+          <h2>Upload Recording</h2>
+          <p class="subtitle">Upload footage for detailed analysis and reporting.</p>
+          <form action="/upload" method="post" enctype="multipart/form-data">
+            <select name="exam_id" required>
+              <option value="">Select an exam</option>
+              {% for exam in exams_for_upload %}
+                <option value="{{ exam.id }}">{{ exam.title }} · {{ exam.start_label }}</option>
+              {% endfor %}
+            </select>
+            <input type="file" name="video" accept="video/*" required />
+            <button type="submit">Run Analysis</button>
+          </form>
+          {% if not exams_for_upload %}
+            <p class="subtitle">No upcoming exams yet. <a class="inline-link" href="/exams">Create one</a>.</p>
+          {% endif %}
+        </div>
+        <div class="card info-card" style="--delay: 0.38s;">
+          <h2>Upcoming Exams</h2>
+          <p>Monitor the next scheduled sessions and download reports as needed.</p>
+          {% if exams %}
+            <table>
+              <thead>
+                <tr>
+                  <th>Exam</th>
+                  <th>Start</th>
+                  <th>Status</th>
+                  <th>Report</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for exam in exams[:5] %}
+                <tr>
+                  <td>{{ exam.title }}</td>
+                  <td>{{ exam.start_label }}</td>
+                  <td><span class="status-pill {{ exam.status|lower }}">{{ exam.status }}</span></td>
+                  <td><a class="inline-link" href="{{ url_for('exam_report', exam_id=exam.id) }}">PDF</a></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+            <p class="subtitle">Need full controls? <a class="inline-link" href="/exams">Manage exams</a>.</p>
+          {% else %}
+            <p class="subtitle">No exams have been created yet.</p>
+          {% endif %}
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

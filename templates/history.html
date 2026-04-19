@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Exam History</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+
+    :root {
+      --navy: #1B263B;
+      --paper: #FBFBFB;
+      --ink: #101826;
+      --muted: #5f6b7a;
+      --success: #2D6A4F;
+      --warning: #EEBA2B;
+      --danger: #c2410c;
+      --line: rgba(15, 23, 42, 0.12);
+      --shadow: 0 12px 28px rgba(27, 38, 59, 0.08);
+      --radius: 4px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+    .sidebar {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      position: relative;
+    }
+    .sidebar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 40%);
+      pointer-events: none;
+      opacity: 0.35;
+    }
+    .brand {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 12px;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: grid;
+      place-items: center;
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+    }
+    .brand-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .brand-subtitle {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+    .nav {
+      display: grid;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+    .nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: rgba(255, 255, 255, 0.75);
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      font-weight: 600;
+    }
+    .nav a.active,
+    .nav a:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+    .nav svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.5;
+    }
+    .sidebar-footer {
+      margin-top: auto;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      padding-top: 18px;
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+    .sidebar-footer span {
+      color: rgba(255, 255, 255, 0.7);
+    }
+    .sidebar-footer a {
+      color: rgba(255, 255, 255, 0.85);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .main {
+      padding: 28px 34px 40px;
+      display: grid;
+      gap: 24px;
+    }
+    h1, h2, h3 {
+      font-family: 'Playfair Display', serif;
+      margin: 0;
+      color: var(--ink);
+    }
+    .subtitle {
+      color: var(--muted);
+      margin-top: 6px;
+      font-size: 0.94rem;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid rgba(27, 38, 59, 0.12);
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .status-pill {
+      display: inline-flex;
+      padding: 4px 8px;
+      border-radius: var(--radius);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .status-pill.completed {
+      background: rgba(27, 38, 59, 0.08);
+      color: var(--ink);
+    }
+    .status-pill.cancelled {
+      background: rgba(194, 65, 12, 0.12);
+      color: var(--danger);
+    }
+    .inline-link {
+      color: var(--navy);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .inline-link:hover {
+      text-decoration: underline;
+    }
+    .event-list {
+      display: grid;
+      gap: 10px;
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .event {
+      border: 1px solid rgba(27, 38, 59, 0.12);
+      border-radius: var(--radius);
+      padding: 10px;
+      display: grid;
+      gap: 4px;
+    }
+    .event small {
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+    .event span {
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+    .severity {
+      font-weight: 600;
+    }
+    .severity.warning { color: #7c5200; }
+    .severity.info { color: var(--muted); }
+    .severity.error { color: var(--danger); }
+    @media (max-width: 1080px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .nav {
+        grid-auto-flow: column;
+        grid-template-columns: repeat(4, max-content);
+        gap: 6px;
+      }
+      .main {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">AU</div>
+        <div>
+          <div class="brand-title">Aurelius University</div>
+          <div class="brand-subtitle">Academic Integrity Office</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="/">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="8" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect><rect x="13" y="13" width="8" height="8" rx="1"></rect></svg>
+          Dashboard
+        </a>
+        <a href="/exams">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h10"></path></svg>
+          Manage Exams
+        </a>
+        <a class="active" href="/history">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h10"></path></svg>
+          History
+        </a>
+        <a href="/settings">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.54V22a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.54 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 5 15.4 1.7 1.7 0 0 0 3.46 14H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.64 8.6a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.6 4.64 1.7 1.7 0 0 0 10.14 3H10a2 2 0 1 1 4 0h.1a1.7 1.7 0 0 0 1.54 1 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.36 8.6 1.7 1.7 0 0 0 21 10.14V10a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.54 1z"></path></svg>
+          Settings
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <span>Signed in as</span>
+        <strong>{{ current_user.faculty_id if current_user else 'Guest' }}</strong>
+        <a href="/logout">Logout</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div>
+        <h1>Exam History</h1>
+        <div class="subtitle">Completed sessions, archived reports, and integrity events.</div>
+      </div>
+
+      <div class="card">
+        <h2>Completed & Cancelled Exams</h2>
+        {% if exams %}
+          <table>
+            <thead>
+              <tr>
+                <th>Exam</th>
+                <th>Start</th>
+                <th>End</th>
+                <th>Status</th>
+                <th>Uploads</th>
+                <th>Flags</th>
+                <th>Report</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for exam in exams %}
+              <tr>
+                <td>{{ exam.title }}</td>
+                <td>{{ exam.start_label }}</td>
+                <td>{{ exam.end_label }}</td>
+                <td><span class="status-pill {{ exam.status|lower }}">{{ exam.status }}</span></td>
+                <td>{{ exam.upload_count }}</td>
+                <td>{{ exam.suspicious_count }}</td>
+                <td><a class="inline-link" href="{{ url_for('exam_report', exam_id=exam.id) }}">PDF</a></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="subtitle">No completed exams yet.</p>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <h2>Event Log</h2>
+        <p class="subtitle">Latest integrity events recorded across all exams.</p>
+        {% if events %}
+          <ul class="event-list">
+            {% for event in events %}
+            <li class="event">
+              <small>{{ format_dt(event.event_time) }} · {{ event.exam_title }}</small>
+              <span>{{ event.details }}</span>
+              <span class="severity {{ event.severity }}">{{ event.event_type }} ({{ event.severity }})</span>
+            </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="subtitle">No events logged yet.</p>
+        {% endif %}
+      </div>
+    </main>
+  </div>
+</body>
+</html>

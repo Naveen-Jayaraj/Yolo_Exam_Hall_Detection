@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Faculty Login</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+
+    :root {
+      --navy: #1B263B;
+      --paper: #f8f6f1;
+      --ink: #111827;
+      --muted: #6b7280;
+      --border: rgba(17, 24, 39, 0.16);
+      --success: #2D6A4F;
+      --danger: #c2410c;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(900px 500px at 15% 10%, #ffffff 0%, #f7f3ec 50%, #ece7dd 100%),
+        linear-gradient(135deg, rgba(27, 38, 59, 0.08), transparent 60%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .shell {
+      display: grid;
+      gap: 18px;
+      max-width: 420px;
+      width: 100%;
+    }
+    .brand {
+      display: grid;
+      gap: 6px;
+      text-align: center;
+    }
+    .brand h1 {
+      font-family: 'Playfair Display', serif;
+      margin: 0;
+      font-size: 1.8rem;
+    }
+    .brand p {
+      margin: 0;
+      color: var(--muted);
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+      display: grid;
+      gap: 16px;
+    }
+    label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      display: block;
+    }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(17, 24, 39, 0.2);
+      font-size: 0.95rem;
+    }
+    button {
+      border: none;
+      border-radius: var(--radius);
+      background: var(--navy);
+      color: #ffffff;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 18px rgba(27, 38, 59, 0.18);
+    }
+    .hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .flash {
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: 1px solid rgba(17, 24, 39, 0.12);
+      background: #ffffff;
+    }
+    .flash.error {
+      border-color: rgba(194, 65, 12, 0.4);
+      background: rgba(194, 65, 12, 0.12);
+      color: var(--danger);
+    }
+    .flash.success {
+      border-color: rgba(45, 106, 79, 0.4);
+      background: rgba(45, 106, 79, 0.12);
+      color: var(--success);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="brand">
+      <h1>Faculty Access</h1>
+      <p>Secure sign-in for exam proctoring operations.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="card">
+      <form method="post" action="/login">
+        <div>
+          <label for="faculty_id">Faculty ID</label>
+          <input type="text" id="faculty_id" name="faculty_id" value="{{ default_faculty_id }}" required />
+        </div>
+        <div>
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required />
+        </div>
+        <button type="submit">Sign In</button>
+      </form>
+      <p class="hint">Default faculty ID: <strong>{{ default_faculty_id }}</strong>. Change the password after signing in.</p>
+    </div>
+  </div>
+</body>
+</html>

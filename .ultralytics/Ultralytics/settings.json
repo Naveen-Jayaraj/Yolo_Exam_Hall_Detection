@@ -1,0 +1,21 @@
+{
+  "settings_version": "0.0.6",
+  "datasets_dir": "/home/neuralx/Documents/Program Code/Python/ADS_Better/datasets",
+  "weights_dir": "weights",
+  "runs_dir": "runs",
+  "uuid": "ea860e0d35b5c6a450dec40947794fcb0cf169594223edc809c7eb018db31bcd",
+  "sync": true,
+  "api_key": "",
+  "openai_api_key": "",
+  "clearml": true,
+  "comet": true,
+  "dvc": true,
+  "hub": true,
+  "mlflow": true,
+  "neptune": true,
+  "raytune": true,
+  "tensorboard": false,
+  "wandb": false,
+  "vscode_msg": true,
+  "openvino_msg": true
+}

@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Analysis Results</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700&family=Playfair+Display:wght@600;700&display=swap');
+
+    :root {
+      --bg: #f5f2ea;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --accent: #1f7a8c;
+      --accent-2: #e9c46a;
+      --panel: #ffffff;
+      --border: rgba(31, 41, 55, 0.12);
+      --danger: #c2410c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(1000px 600px at 10% 10%, #fffdf7 0%, var(--bg) 55%),
+                  linear-gradient(120deg, rgba(31, 122, 140, 0.08), transparent 50%),
+                  linear-gradient(240deg, rgba(233, 196, 106, 0.14), transparent 55%);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 32px;
+    }
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(6px);
+    }
+    .brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .nav-links {
+      display: flex;
+      gap: 14px;
+      font-weight: 600;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+    .nav-links a.active,
+    .nav-links a:hover {
+      background: rgba(31, 122, 140, 0.12);
+      color: var(--accent);
+    }
+    .wrap {
+      display: grid;
+      gap: 20px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.1);
+    }
+    h1, h2 {
+      margin: 0 0 12px 0;
+      font-family: 'Playfair Display', serif;
+    }
+    p {
+      margin: 0 0 10px 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .stats {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      margin-top: 12px;
+    }
+    .stat {
+      background: #fbfbf7;
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid rgba(31, 41, 55, 0.08);
+    }
+    .stat strong {
+      display: block;
+      font-size: 1.25rem;
+      margin-bottom: 4px;
+    }
+    .pill {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(31, 122, 140, 0.12);
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.95rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.12);
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+    a.button {
+      display: inline-block;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+      text-decoration: none;
+      margin-top: 10px;
+    }
+    .error {
+      color: var(--danger);
+      font-weight: 700;
+    }
+    .footer-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .ghost {
+      background: transparent;
+      border: 1px solid rgba(31, 41, 55, 0.2);
+      color: var(--ink);
+    }
+    .preview {
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: #0b0f1a;
+      display: block;
+      max-height: 520px;
+    }
+    .preview-note {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .inline-link {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .inline-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="navbar">
+      <div class="brand">Classroom Integrity Analytics</div>
+      <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/settings">Settings</a>
+      </nav>
+    </header>
+
+    <div class="wrap">
+    <div class="card">
+      <div class="pill">Behavior + Object Detection</div>
+      <h1>Analysis Results</h1>
+
+      {% if error %}
+        <p class="error">{{ error }}</p>
+        <div class="footer-actions">
+          <a class="button ghost" href="/">Back</a>
+        </div>
+      {% else %}
+        <p>Summary of the video analysis. YOLO11 detects people, then MediaPipe + the classifier flag suspicious or cheating behavior.</p>
+        <div class="stats">
+          <div class="stat">
+            <strong>{{ results.total_frames }}</strong>
+            Total Frames
+          </div>
+          <div class="stat">
+            <strong>{{ results.number_of_students_detected }}</strong>
+            Students Tracked
+          </div>
+          <div class="stat">
+            <strong>{{ results.suspicious_events | length }}</strong>
+            Suspicious Events
+          </div>
+          <div class="stat">
+            <strong>{{ "%.2f" % results.processing_time_sec }}</strong>
+            Processing Time (s)
+          </div>
+        </div>
+
+        {% if results.stage2_enabled %}
+          {% if results.detected_objects %}
+            <p>Detected objects: {{ results.detected_objects | join(", ") }}</p>
+          {% else %}
+            <p>No stage-2 objects detected.</p>
+          {% endif %}
+        {% else %}
+          <p>Stage-2 object detection is disabled in this configuration.</p>
+        {% endif %}
+
+        <div class="footer-actions">
+          {% if output_video %}
+            <a class="button" href="{{ url_for('download_result', filename=output_video) }}">Download Annotated Video</a>
+          {% endif %}
+          {% if results.angles_csv and debug_enable_angles %}
+            <a class="button ghost" href="{{ url_for('download_result', filename=results.angles_csv) }}">Download Angles CSV</a>
+          {% endif %}
+          <a class="button ghost" href="/">Analyze Another Video</a>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if results and results.notifications %}
+    <div class="card">
+      <h2>Notifications</h2>
+      {% if results.notifications.enabled %}
+        <p>Email notifications are enabled for this run.</p>
+        <div class="stats">
+          <div class="stat">
+            <strong>{{ results.notifications.event_emails_sent }}</strong>
+            Event Emails Sent
+          </div>
+          <div class="stat">
+            <strong>{{ "Yes" if results.notifications.summary_email_sent else "No" }}</strong>
+            Summary Email Sent
+          </div>
+          <div class="stat">
+            <strong>{{ results.notifications.errors | length }}</strong>
+            Email Errors
+          </div>
+        </div>
+      {% else %}
+        <p class="error">Notifications not sent: {{ results.notifications.issue }}</p>
+      {% endif %}
+
+      {% if results.notifications.errors %}
+      <table>
+        <thead>
+          <tr>
+            <th>Notification Error</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for err in results.notifications.errors %}
+          <tr>
+            <td>{{ err }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if output_video and not error %}
+    <div class="card">
+      <h2>Preview</h2>
+      <p>Annotated video preview from the analysis.</p>
+      <video class="preview" controls playsinline preload="metadata">
+        <source src="{{ url_for('preview_result', filename=output_video) }}" type="video/mp4" />
+        Your browser does not support the video tag.
+      </video>
+      <div class="preview-note">If playback is choppy, use the download button above.</div>
+    </div>
+    {% endif %}
+
+    {% if results and results.suspicious_events %}
+    <div class="card">
+      <h2>Suspicious Events</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Frame</th>
+            <th>Timestamp (s)</th>
+            <th>Behavior</th>
+            <th>Objects</th>
+            <th>Snapshot</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for event in results.suspicious_events %}
+          <tr>
+            <td>{{ event.student_id }}</td>
+            <td>{{ event.frame }}</td>
+            <td>{{ "%.2f" % event.timestamp }}</td>
+            <td>{{ event.behavior }}</td>
+            <td>{{ event.objects | join(", ") }}</td>
+            <td>
+              {% if event.snapshot %}
+                <a class="inline-link" href="{{ url_for('preview_result', filename=event.snapshot) }}" target="_blank" rel="noopener">View</a>
+              {% else %}
+                -
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+    </div>
+  </div>
+
+  {% if results and not error %}
+  <script>
+    const storageKey = "browser_notifications_enabled";
+    const enabled = localStorage.getItem(storageKey) === "true";
+    const hasNotifications = typeof Notification !== "undefined";
+    const detectionCount = {{ results.suspicious_events | length }};
+    const objectsCount = {{ results.detected_objects | length }};
+    const anyDetected = detectionCount > 0 || objectsCount > 0;
+
+    if (enabled && hasNotifications && Notification.permission === "granted" && anyDetected) {
+      const body = `Events: ${detectionCount} | Objects: ${objectsCount}`;
+      new Notification("ADS_Better Detection", { body });
+    }
+  </script>
+  {% endif %}
+</body>
+</html>

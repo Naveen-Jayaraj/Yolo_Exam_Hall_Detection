@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Settings</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+
+    :root {
+      --navy: #1B263B;
+      --paper: #FBFBFB;
+      --ink: #0f172a;
+      --muted: #6b7280;
+      --success: #2D6A4F;
+      --warning: #EEBA2B;
+      --danger: #c2410c;
+      --border: rgba(15, 23, 42, 0.12);
+      --shadow: 0 10px 24px rgba(27, 38, 59, 0.08);
+      --radius: 4px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: 100vh;
+    }
+    .sidebar {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      position: relative;
+    }
+    .sidebar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 40%);
+      pointer-events: none;
+      opacity: 0.35;
+    }
+    .brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      position: relative;
+      z-index: 1;
+    }
+    .nav {
+      display: grid;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+    .nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #dce3ef;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      font-weight: 600;
+    }
+    .nav a.active,
+    .nav a:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+    .nav svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.5;
+    }
+    .sidebar-footer {
+      margin-top: auto;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      padding-top: 16px;
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+    .sidebar-footer span {
+      color: rgba(255, 255, 255, 0.7);
+    }
+    .sidebar-footer a {
+      color: rgba(255, 255, 255, 0.85);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .main {
+      padding: 28px 32px 40px;
+      display: grid;
+      gap: 24px;
+    }
+    h1, h2, h3 {
+      font-family: 'Playfair Display', serif;
+      margin: 0;
+    }
+    .subtitle {
+      color: var(--muted);
+      margin-top: 6px;
+      font-size: 0.95rem;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    form {
+      display: grid;
+      gap: 18px;
+    }
+    .grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+    label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      display: block;
+    }
+    input[type="text"],
+    input[type="password"],
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(27, 38, 59, 0.25);
+      background: #ffffff;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+    .actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    button {
+      border: none;
+      border-radius: var(--radius);
+      background: var(--navy);
+      color: #ffffff;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 16px rgba(27, 38, 59, 0.16);
+    }
+    .ghost {
+      background: transparent;
+      border: 1px solid rgba(27, 38, 59, 0.35);
+      color: var(--navy);
+    }
+    .hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .flash-list {
+      display: grid;
+      gap: 10px;
+    }
+    .flash {
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: 1px solid rgba(27, 38, 59, 0.12);
+      background: #ffffff;
+    }
+    .flash.success {
+      border-color: rgba(45, 106, 79, 0.4);
+      background: rgba(45, 106, 79, 0.12);
+      color: var(--success);
+    }
+    .flash.error {
+      border-color: rgba(194, 65, 12, 0.4);
+      background: rgba(194, 65, 12, 0.12);
+      color: var(--danger);
+    }
+    .flash.warning {
+      border-color: rgba(238, 186, 43, 0.5);
+      background: rgba(238, 186, 43, 0.18);
+      color: #7c5200;
+    }
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .nav {
+        grid-auto-flow: column;
+        grid-template-columns: repeat(4, max-content);
+        gap: 6px;
+      }
+      .main {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">Aurelius University</div>
+      <nav class="nav">
+        <a href="/">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="8" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect><rect x="13" y="13" width="8" height="8" rx="1"></rect></svg>
+          Dashboard
+        </a>
+        <a href="/exams">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h10"></path></svg>
+          Manage Exams
+        </a>
+        <a href="/history">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h10"></path></svg>
+          History
+        </a>
+        <a class="active" href="/settings">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.54V22a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.54 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 5 15.4 1.7 1.7 0 0 0 3.46 14H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.64 8.6a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.6 4.64 1.7 1.7 0 0 0 10.14 3H10a2 2 0 1 1 4 0h.1a1.7 1.7 0 0 0 1.54 1 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.36 8.6 1.7 1.7 0 0 0 21 10.14V10a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.54 1z"></path></svg>
+          Settings
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <span>Signed in as</span>
+        <strong>{{ current_user.faculty_id if current_user else 'Guest' }}</strong>
+        <a href="/logout">Logout</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div>
+        <h1>Settings</h1>
+        <div class="subtitle">Configure alerts, notifications, and account access.</div>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-list">
+            {% for category, message in messages %}
+              <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <div class="card">
+        <form method="post" action="/settings">
+          <input type="hidden" name="form_type" value="smtp" />
+          <div>
+            <h2>Email (SMTP)</h2>
+            <p class="subtitle">Emails are sent when suspicious events are confirmed.</p>
+          </div>
+          <div class="grid">
+            <div>
+              <label for="SMTP_HOST">SMTP Host</label>
+              <input type="text" id="SMTP_HOST" name="SMTP_HOST" value="{{ settings.SMTP_HOST }}" placeholder="smtp.gmail.com" />
+            </div>
+            <div>
+              <label for="SMTP_PORT">SMTP Port</label>
+              <input type="number" id="SMTP_PORT" name="SMTP_PORT" value="{{ settings.SMTP_PORT }}" />
+            </div>
+            <div>
+              <label for="SMTP_USER">SMTP User</label>
+              <input type="text" id="SMTP_USER" name="SMTP_USER" value="{{ settings.SMTP_USER }}" />
+            </div>
+            <div>
+              <label for="SMTP_PASSWORD">SMTP Password</label>
+              <input type="password" id="SMTP_PASSWORD" name="SMTP_PASSWORD" value="{{ settings.SMTP_PASSWORD }}" />
+              <div class="hint">Stored locally in <code>settings.json</code> (plain text).</div>
+            </div>
+            <div>
+              <label for="NOTIFY_FROM">From Address</label>
+              <input type="text" id="NOTIFY_FROM" name="NOTIFY_FROM" value="{{ settings.NOTIFY_FROM }}" placeholder="Classroom Alerts <you@example.com>" />
+            </div>
+            <div>
+              <label for="NOTIFY_TO">Recipient List</label>
+              <input type="text" id="NOTIFY_TO" name="NOTIFY_TO" value="{{ settings.NOTIFY_TO }}" placeholder="owner@example.com,admin@example.com" />
+            </div>
+            <div>
+              <label for="NOTIFY_SUBJECT_PREFIX">Subject Prefix</label>
+              <input type="text" id="NOTIFY_SUBJECT_PREFIX" name="NOTIFY_SUBJECT_PREFIX" value="{{ settings.NOTIFY_SUBJECT_PREFIX }}" />
+            </div>
+          </div>
+
+          <div class="grid">
+            <div class="checkbox-row">
+              <input type="checkbox" id="SMTP_USE_TLS" name="SMTP_USE_TLS" {% if settings.SMTP_USE_TLS %}checked{% endif %} />
+              <label for="SMTP_USE_TLS">Use TLS (STARTTLS)</label>
+            </div>
+            <div class="checkbox-row">
+              <input type="checkbox" id="SMTP_USE_SSL" name="SMTP_USE_SSL" {% if settings.SMTP_USE_SSL %}checked{% endif %} />
+              <label for="SMTP_USE_SSL">Use SSL (port 465)</label>
+            </div>
+            <div class="checkbox-row">
+              <input type="checkbox" id="NOTIFY_ENABLED" name="NOTIFY_ENABLED" {% if settings.NOTIFY_ENABLED %}checked{% endif %} />
+              <label for="NOTIFY_ENABLED">Enable Email Notifications</label>
+            </div>
+            <div class="checkbox-row">
+              <input type="checkbox" id="NOTIFY_ON_EVENT" name="NOTIFY_ON_EVENT" {% if settings.NOTIFY_ON_EVENT %}checked{% endif %} />
+              <label for="NOTIFY_ON_EVENT">Send Per-Event Emails</label>
+            </div>
+            <div class="checkbox-row">
+              <input type="checkbox" id="NOTIFY_ON_ANY" name="NOTIFY_ON_ANY" {% if settings.NOTIFY_ON_ANY %}checked{% endif %} />
+              <label for="NOTIFY_ON_ANY">Send Summary Email When Anything Detected</label>
+            </div>
+          </div>
+
+          <div>
+            <h2>Browser Notifications</h2>
+            <p class="subtitle">Optional local alerts when results load.</p>
+          </div>
+          <div class="actions">
+            <button class="ghost" type="button" id="enableNotifications">Enable Notifications</button>
+            <button class="ghost" type="button" id="testNotification">Test Notification</button>
+            <span class="hint" id="notificationStatus">Status: Not set</span>
+          </div>
+
+          <div>
+            <h2>Debug</h2>
+            <p class="subtitle">Control optional diagnostic outputs.</p>
+          </div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="DEBUG_ENABLE_ANGLES" name="DEBUG_ENABLE_ANGLES" {% if settings.DEBUG_ENABLE_ANGLES %}checked{% endif %} />
+            <label for="DEBUG_ENABLE_ANGLES">Show Angles CSV Download Button</label>
+          </div>
+
+          <div class="actions">
+            <button type="submit">Save Settings</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <form method="post" action="/settings">
+          <input type="hidden" name="form_type" value="password" />
+          <div>
+            <h2>Change Password</h2>
+            <p class="subtitle">Update the faculty login credentials used on this device.</p>
+          </div>
+          <div class="grid">
+            <div>
+              <label for="current_password">Current Password</label>
+              <input type="password" id="current_password" name="current_password" required />
+            </div>
+            <div>
+              <label for="new_password">New Password</label>
+              <input type="password" id="new_password" name="new_password" required />
+            </div>
+            <div>
+              <label for="confirm_password">Confirm Password</label>
+              <input type="password" id="confirm_password" name="confirm_password" required />
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit">Update Password</button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const statusEl = document.getElementById("notificationStatus");
+    const enableBtn = document.getElementById("enableNotifications");
+    const testBtn = document.getElementById("testNotification");
+    const storageKey = "browser_notifications_enabled";
+
+    const updateStatus = () => {
+      const enabled = localStorage.getItem(storageKey) === "true";
+      const permission = typeof Notification !== "undefined" ? Notification.permission : "unsupported";
+      statusEl.textContent = `Status: ${enabled ? "Enabled" : "Disabled"} | Permission: ${permission}`;
+    };
+
+    enableBtn?.addEventListener("click", async () => {
+      if (typeof Notification === "undefined") {
+        statusEl.textContent = "Status: Unsupported by this browser.";
+        return;
+      }
+      const permission = await Notification.requestPermission();
+      if (permission === "granted") {
+        localStorage.setItem(storageKey, "true");
+      } else {
+        localStorage.setItem(storageKey, "false");
+      }
+      updateStatus();
+    });
+
+    testBtn?.addEventListener("click", () => {
+      if (typeof Notification === "undefined") {
+        statusEl.textContent = "Status: Unsupported by this browser.";
+        return;
+      }
+      if (Notification.permission !== "granted") {
+        statusEl.textContent = "Status: Permission not granted.";
+        return;
+      }
+      new Notification("ADS_Better", { body: "Browser notifications are enabled." });
+    });
+
+    updateStatus();
+  </script>
+</body>
+</html>
